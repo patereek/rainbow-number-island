@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "彩虹積木島",
+  "short_name": "彩虹積木島",
+  "lang": "zh-Hant",
+  "description": "數一數、加一加、比一比。適合 5–7 歲孩子的彩色積木數學遊戲。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff9ec",
+  "theme_color": "#fff9ec",
+  "icons": [
+    {
+      "src": "brick-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "brick-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "brick-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
