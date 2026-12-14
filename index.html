@@ -43,6 +43,15 @@ h1, h2, p { margin: 0; }
 .brand-mark i:nth-child(2) { background: #ffb920; }
 .brand-mark i:nth-child(3) { background: #54aafa; }
 .brand-mark i:nth-child(4) { background: #49bb79; }
+.brand-name { display: grid; justify-items: start; gap: 2px; line-height: 1.22; }
+#offline-status { color: var(--muted); font-size: .73rem; font-weight: 700; letter-spacing: 0; }
+#offline-status.ready { color: #13734b; }
+#offline-status.ready::before { content: "✓ "; }
+@media (max-width: 360px) {
+  .topbar .header-row { gap: 4px; }
+  .topbar .brand { gap: 4px; font-size: .96rem; }
+  .topbar .star-total { padding-inline: 5px; gap: 3px; }
+}
 .header-tools { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .star-total, .sound-toggle { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border: 1px solid #ecdcbf; border-radius: 14px; background: #fff5d9; font-size: .91rem; font-weight: 800; }
 .star-total span:first-child { color: #bc7000; font-size: 1.2rem; }
@@ -268,7 +277,7 @@ h1, h2, p { margin: 0; }
     <div class="shell header-row">
       <button type="button" class="brand" data-action="home" aria-label="彩虹積木島首頁">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span>彩虹積木島</span>
+        <span class="brand-name">彩虹積木島<span id="offline-status" role="status">準備離線遊戲中…</span></span>
       </button>
       <div class="header-tools">
         <div class="star-total"><span aria-hidden="true">★</span><strong id="stars">0</strong><span class="sr-only">顆星星</span></div>
@@ -891,6 +900,48 @@ document.querySelector("#shelf").innerHTML = [2, 7, 10].map(shelfButton).join(""
 home = app.innerHTML;
 updateHeader();
 updateRangeOptions();
+</script>
+<script>
+(() => {
+  const status = document.getElementById("offline-status");
+  const workers = navigator.serviceWorker;
+  if (!workers || !window.caches) {
+    status.textContent = "目前需連網";
+    return;
+  }
+  let ready = false;
+  function unavailable() {
+    if (!ready) status.textContent = "請連網再開啟";
+  }
+  async function check() {
+    if (!workers.controller) return;
+    try {
+      const copy = await caches.match("./index.html?offline=1", {
+        cacheName: "rainbow-number-island-offline-1"
+      });
+      ready = !!copy;
+      status.classList.toggle("ready", ready);
+      if (ready) status.textContent = "可以離線玩了";
+      else unavailable();
+    } catch { unavailable(); }
+  }
+  async function prepare() {
+    if (workers.controller) await check();
+    try {
+      const reg = await workers.register("./sw.js", { updateViaCache: "none" });
+      const installing = reg.installing;
+      if (installing) installing.addEventListener("statechange", () => {
+        if (installing.state === "redundant") unavailable();
+      });
+      if (reg.active) await check();
+    } catch { unavailable(); }
+  }
+  workers.addEventListener("controllerchange", check);
+  window.addEventListener("online", () => { if (!ready) prepare(); });
+  window.addEventListener("pageshow", check);
+  setTimeout(unavailable, 20000);
+  prepare();
+})();
 </script>
 </body>
 </html>
