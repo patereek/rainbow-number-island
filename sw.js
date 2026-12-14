@@ -1,8 +1,8 @@
 "use strict";
 const prefix = "rainbow-number-island-offline-";
-const nameOfCache = prefix + "1";
+const nameOfCache = prefix + "2";
 const url = file => new URL(file, self.registration.scope).href;
-const game = url("./index.html?offline=1");
+const game = url("./index.html?offline=2");
 const assets = new Set([
   "./manifest.webmanifest?v=stack", "./apple-touch-icon.png?v=stack",
   "./brick-icon-192.png?v=stack", "./brick-icon-512.png?v=stack",
@@ -15,7 +15,7 @@ self.addEventListener("install", event => {
     // The game page contains all graphics, styles, logic and recorded voice clips.
     const response = await fetch(game, {cache: "reload"});
     if (!response.ok || response.redirected ||
-        !(await response.clone().text()).includes('id="offline-status"')) {
+        !(await response.clone().text()).includes('data-play="order"')) {
       throw new Error("離線版尚未準備好");
     }
     await cache.addAll([...assets].map(src => new Request(src, {cache: "reload"})));

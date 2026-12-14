@@ -3,7 +3,7 @@
   "name": "彩虹積木島",
   "short_name": "彩虹積木島",
   "lang": "zh-Hant",
-  "description": "數一數、加一加、比一比。適合 5–7 歲孩子的彩色積木數學遊戲。",
+  "description": "數一數、加一加、比一比、減一減、找規律、排大小。適合 5–7 歲孩子的彩色積木數學遊戲。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
